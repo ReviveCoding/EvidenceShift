@@ -1,4 +1,4 @@
-"""Restore the original full study in a new directory, optionally applying the optimized donor code."""
+"""Restore the original full study in a new directory, optionally applying the optimized implementation."""
 import argparse
 import hashlib
 from pathlib import Path
@@ -40,8 +40,12 @@ def restore(archives, destination, optimized):
                         with archive.open(member) as src, target.open("xb") as dst:
                             shutil.copyfileobj(src, dst)
         if optimized:
-            for name in ("borrowing.cpp", "borrow.py"):
-                relative = Path("es_run38/src") / name
+            for relative in (
+                "es_run38/src/borrowing.cpp", "es_run38/src/borrow.py",
+                "es_run38/src/points.py", "es_run38/src/stages.py",
+                "es_run38/src/metrics.py", "es_run38/src/neural.py",
+                "es_standard/src/shared.py",
+            ):
                 shutil.copyfile(ROOT / relative, study / relative)
         study.rename(destination)
 

@@ -67,17 +67,35 @@ def oofstate():
   allv.append(ordered(d,pd.concat(keys,ignore_index=True),np.concatenate(vals)))
  np.savez_compressed(NI/'oof_state15.npz',pr=np.stack(allv))
 def richwave(cells):
- feats=[];keys=[]
- for cell in cells:
-  d,w=load([cell],True);fs=[]
-  for r in d.itertuples():
-   k=r.landmark//10;v=w[r.wi,:k+1,:3].copy();v[:,2]=np.nan_to_num(v[:,2],nan=28.32155)
-   z=[]
-   for win in (7,31,212):
-    a=v[-win:];z.extend(np.concatenate((a.mean(0),a.std(0),a.min(0),a.max(0),(a[-1]-a[0])/max(1,(len(a)-1)*10))).tolist())
-   fs.append(z)
-  if fs:feats.append(np.asarray(fs));keys.append(d[KEY])
- return pd.concat(keys,ignore_index=True),np.vstack(feats)
+    """Summarize three causal waveform windows at each observed landmark."""
+    keys, features = [], []
+    for cell in cells:
+        rows, wave = load([cell], True)
+        if rows.empty:
+            continue
+        keys.append(rows[KEY])
+        ends = rows.landmark.to_numpy() // 10
+        episodes = rows.wi.to_numpy()
+        cell_features = np.empty((len(rows), 45))
+        for end in np.unique(ends):
+            positions = np.flatnonzero(ends == end)
+            for offset in range(0, len(positions), 256):
+                batch = positions[offset:offset + 256]
+                prefix = wave[episodes[batch], :end + 1, :3]
+                prefix[:, :, 2] = np.nan_to_num(prefix[:, :, 2], nan=28.32155)
+                for j, width in enumerate((7, 31, 212)):
+                    window = prefix[:, -width:]
+                    duration = max(1, (window.shape[1] - 1) * 10)
+                    slope = (window[:, -1] - window[:, 0]) / duration
+                    cell_features[batch, 15*j:15*(j+1)] = np.concatenate((
+                        window.mean(axis=1), window.std(axis=1), window.min(axis=1),
+                        window.max(axis=1), slope,
+                    ), axis=1)
+        features.append(cell_features)
+    if not features:
+        return pd.DataFrame(columns=KEY), np.empty((0, 45))
+    return pd.concat(keys, ignore_index=True), np.vstack(features)
+
 if __name__=='__main__':
  if sys.argv[1]=='infer':inference(sys.argv[2])
  elif sys.argv[1]=='oof':oofstate()

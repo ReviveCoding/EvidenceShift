@@ -150,17 +150,48 @@ def bandmetrics(tag):
  ss=pd.DataFrame(serv,columns=['point','panel','cell','rule','assigned','accepted','fail_lo','fail_hi','complete_lo','complete_hi','unknown_accepted']);ss.to_csv(RPT/(tag+'_service_cells.csv'),index=False)
  pd.DataFrame(delta,columns=['point','panel','cell','rule_vs_CQR','failure_delta_lo','failure_delta_hi']).to_csv(RPT/(tag+'_service_delta.csv'),index=False)
 def policy_metrics():
- pp=O/'policy';sets=[pd.read_csv(p) for p in sorted(pp.glob('assets_*.csv.gz'))];d=pd.concat(sets,ignore_index=True)
- g=d.groupby(['phase','condition','h','arm']);g.agg(assets=('asset','nunique'),**{k:(k,'mean') for k in ['cost','complete','eod','reads','Qreads','Ireads']}).reset_index().to_csv(RPT/'policy_summary.csv',index=False)
- res=[]
- for (phase,co,h),z in d.groupby(['phase','condition','h']):
-  for a,b in [('D05','D02'),('D05','D04'),('D05','D03'),('D07','D05'),('D06','D05'),('D02','D01fixed')]:
-   aa=z[z.arm==a].sort_values('asset');bb=z[z.arm==b].sort_values('asset')
-   if not len(aa) or not len(bb):continue
-   A=aa.asset.to_numpy();assert np.array_equal(A,bb.asset);rng=np.random.default_rng(271025);bs=rng.integers(0,len(A),(10000,len(A)))
-   at=(aa.eod>0).sum();bt=(bb.eod>0).sum();m=len(A);upper=1 if at==m else beta.ppf(.975,at+1,m-at);lower=0 if bt==0 else beta.ppf(.025,bt,m-bt+1);saf=upper-lower/h
-   for k in ['cost','complete','eod','reads']:
-    diff=(aa[k].to_numpy()-bb[k].to_numpy());lo,hi=np.quantile(diff[bs].mean(1),[.025,.975]);res.append([phase,co,h,a,b,k,m,aa[k].mean(),bb[k].mean(),diff.mean(),lo,hi,int(round(aa.eod.sum()*h)),int(round(bb.eod.sum()*h)),saf])
- pd.DataFrame(res,columns=['phase','condition','h','candidate','reference','metric','assets','candidate_value','reference_value','delta','lo','hi','candidate_eod_jobs','reference_eod_jobs','conservative_delta_upper']).to_csv(RPT/'policy_paired.csv',index=False)
+    files = sorted((O / 'policy').glob('assets_*.csv.gz'))
+    d = pd.concat((pd.read_csv(p) for p in files), ignore_index=True)
+    groups = d.groupby(['phase', 'condition', 'h', 'arm'])
+    metrics = ('cost', 'complete', 'eod', 'reads', 'Qreads', 'Ireads')
+    summary = groups.agg(assets=('asset', 'nunique'), **{k: (k, 'mean') for k in metrics})
+    summary.reset_index().to_csv(RPT / 'policy_summary.csv', index=False)
+    comparisons = [('D05','D02'), ('D05','D04'), ('D05','D03'),
+                   ('D07','D05'), ('D06','D05'), ('D02','D01fixed')]
+    results = []
+    draws = None
+    for (phase, condition, horizon), group in d.groupby(['phase', 'condition', 'h']):
+        arms = {name: frame.sort_values('asset') for name, frame in group.groupby('arm')}
+        for candidate, reference in comparisons:
+            if candidate not in arms or reference not in arms:
+                continue
+            a, b = arms[candidate], arms[reference]
+            if not np.array_equal(a.asset.to_numpy(), b.asset.to_numpy()):
+                raise ValueError(f"unmatched assets in {candidate} and {reference}")
+            size = len(a)
+            if draws is None or draws.shape[1] != size:
+                draws = np.random.default_rng(271025).integers(0, size, (10000, size))
+            a_events, b_events = (a.eod > 0).sum(), (b.eod > 0).sum()
+            upper = 1 if a_events == size else beta.ppf(.975, a_events + 1, size - a_events)
+            lower = 0 if b_events == 0 else beta.ppf(.025, b_events, size - b_events + 1)
+            conservative = upper - lower / horizon
+            a_jobs = int(round(a.eod.sum() * horizon))
+            b_jobs = int(round(b.eod.sum() * horizon))
+            for metric in ('cost', 'complete', 'eod', 'reads'):
+                diff = a[metric].to_numpy() - b[metric].to_numpy()
+                lo = hi = 0.
+                if np.any(diff):
+                    means = np.empty(len(draws))
+                    for start in range(0, len(draws), 256):
+                        batch = slice(start, start + 256)
+                        means[batch] = diff[draws[batch]].mean(axis=1)
+                    lo, hi = np.quantile(means, [.025, .975])
+                results.append([phase, condition, horizon, candidate, reference, metric,
+                                size, a[metric].mean(), b[metric].mean(), diff.mean(),
+                                lo, hi, a_jobs, b_jobs, conservative])
+    columns = ['phase','condition','h','candidate','reference','metric','assets',
+               'candidate_value','reference_value','delta','lo','hi','candidate_eod_jobs',
+               'reference_eod_jobs','conservative_delta_upper']
+    pd.DataFrame(results, columns=columns).to_csv(RPT / 'policy_paired.csv', index=False)
 if __name__=='__main__':
  for a in sys.argv[2:]: globals()[a]() if a=='policy_metrics' else globals()[a](sys.argv[1])

@@ -49,20 +49,37 @@ class Model(nn.Module):
     else:h=self.rnn(w)[0]
     hl=h if self.sparse else h[:,SEL]
     if not self.state:return self.head(torch.cat((hl,x),-1)),None,None
-    rr=self.raw;am=raw[:,:,2];cur=raw[:,:,1];dt=raw[:,:,4];c=cap[:,0].clamp(.1,5)
-    da=torch.diff(am,dim=1,prepend=torch.zeros_like(am[:,:1])).clamp_min(0)
-    u=(fn.softplus(self.g(h)[:,:,0])*da/c[:,None]).cumsum(1)
-    if self.mode=='free':u,p=self.g(h).unbind(-1)
+    rr = self.raw
+    cur = raw[:, :, 1]
+    if self.mode == 'free':
+        u, p = self.g(h).unbind(-1)
     else:
-        tau=1+3599*torch.sigmoid(rr[0]);R=fn.softplus(rr[1]);prev=.2*torch.tanh(self.p0(w[:,0]).squeeze(-1))
-        parts=[]
-        for start in range(0,h.shape[1],32):
-            a=dt[:,start:start+32].double()/tau;cum=a.cumsum(1);upl=torch.exp(cum.clamp_max(650))
-            one=-torch.expm1(-a);acc=(upl*one*R*cur[:,start:start+32]).cumsum(1)
-            block=(torch.exp(-cum)*(prev[:,None]+acc)).float();prev=block[:,-1];parts.append(block)
-        p=torch.cat(parts,1)
-    if self.mode=='slow':p=torch.zeros_like(u)
-    if self.mode=='fast':u=torch.zeros_like(p)
+        if self.mode != 'fast':
+            am = raw[:, :, 2]
+            da = torch.diff(am, dim=1, prepend=torch.zeros_like(am[:, :1])).clamp_min(0)
+            c = cap[:, 0].clamp(.1, 5)
+            u = (fn.softplus(self.g(h)[:, :, 0]) * da / c[:, None]).cumsum(1)
+        if self.mode == 'slow':
+            p = torch.zeros_like(u)
+        else:
+            dt = raw[:, :, 4]
+            tau = 1 + 3599 * torch.sigmoid(rr[0])
+            resistance = fn.softplus(rr[1])
+            prev = .2 * torch.tanh(self.p0(w[:, 0]).squeeze(-1))
+            parts = []
+            for start in range(0, h.shape[1], 32):
+                window = slice(start, start + 32)
+                a = dt[:, window].double() / tau
+                cum = a.cumsum(1)
+                upl = torch.exp(cum.clamp_max(650))
+                one = -torch.expm1(-a)
+                acc = (upl * one * resistance * cur[:, window]).cumsum(1)
+                block = (torch.exp(-cum) * (prev[:, None] + acc)).float()
+                prev = block[:, -1]
+                parts.append(block)
+            p = torch.cat(parts, 1)
+            if self.mode == 'fast':
+                u = torch.zeros_like(p)
     coordinates=torch.stack((u[:,SEL],p[:,SEL]),-1)
     vhat=4.18+.03*rr[4]*w[:,SEL,2]-fn.softplus(rr[3])*u[:,SEL]-p[:,SEL]-fn.softplus(rr[2])*cur[:,SEL]
     return self.head(torch.cat((hl,x,coordinates),-1)),coordinates,vhat

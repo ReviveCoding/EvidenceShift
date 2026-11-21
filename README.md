@@ -31,6 +31,18 @@ The kernel now reuses work buffers across forecast rows, computes each donor's c
 
 On the included 25,375-row panel, one pass each of the joint, independent and conditional donor modes took a median of 0.681 s with the frozen code and 0.520 s with the optimized code (23.7% less elapsed time). Each measurement includes the Python wrapper. Seven paired repetitions followed one warm-up, alternating which implementation ran first, on one Linux host. The timing covers these three inference calls. Replaying the three study seeds with donor export enabled also matched the frozen IDs, values, weights, support statistics and forecasts exactly on this host. Across the full NASA and external exports (50,310 and 96,652 rows), every per-seed forecast and ensemble forecast matched the archived output.
 
+## CPU pipeline checks
+
+| Operation | Scope | Frozen | Optimized | Repetitions |
+|---|---|---:|---:|---:|
+| Assemble four-step LSTM input histories | 146,962 NASA and external rows | 0.609 s | 0.073 s | 5 |
+| Extract 45 waveform statistics from causal prefixes | 25,375 rows on the eight primary CALCE cells | 2.643 s | 1.119 s | 3 |
+| Compute paired dispatch comparisons and intervals | 51,600 policy records, 400 comparisons | 5.045 s | 2.179 s | 3 |
+
+Each pair measures the same operation on the same host and input. The optimized code groups waveform windows by landmark, reuses the seeded bootstrap draws across comparisons of equal size, and loads each alternative model's calibration inputs once across seeds. Neural ablations skip the charge or polarization calculation when the mode discards that output. A sequence row with a missing cell or discharge ID uses only its own features for padding.
+
+The parity check covers all 146,962 feature rows, the six alternative state forecasts on both panels, and both policy result tables. For each of 17 neural modes and three seeds it also compares forward outputs, loss, gradients and parameters after one Adam update from the archived epoch-12 checkpoint on 48 input sequences.
+
 ## Study inventory
 
 | Location | Contents |
@@ -55,6 +67,12 @@ make es_run38/cache/borrow.so
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python tools/compare_kernel.py ../study-replay
 ```
 
-Use the original filenames `EvidenceShift_38_Experiment_Reproduction.zip` and `EvidenceShift_38_Row_Predictions.zip`. The default restoration preserves the frozen training and source hashes. To run the experimental pipeline using the current donor implementation, create a second working copy with `tools/prepare_study.py --optimized /path/to/archives ../study-replay-optimized`. For full rebuilding with checkpoints, install the full-study dependencies in [the environment record](es_run38/source_versions.json) and follow the [original rebuild instructions](README_KO.md) inside that working copy. Earlier studies have their own input bundles and requirements.
+Use the original filenames `EvidenceShift_38_Experiment_Reproduction.zip` and `EvidenceShift_38_Row_Predictions.zip`. The default restoration preserves the frozen training and source hashes. To run the experimental pipeline using the current optimized implementation, create a second working copy with `tools/prepare_study.py --optimized /path/to/archives ../study-replay-optimized`. For full rebuilding with checkpoints, install the full-study dependencies in [the environment record](es_run38/source_versions.json) and follow the [original rebuild instructions](README_KO.md) inside that working copy. With both restored directories available, run the pipeline comparison in a Python 3.12 environment with NumPy, pandas, DuckDB, SciPy, scikit-learn and CPU PyTorch:
+
+```sh
+python tools/compare_pipeline.py ../study-replay ../study-replay-optimized
+```
+
+Earlier studies have their own input bundles and requirements.
 
 The published optimization was checked by replaying saved inputs and auditing stored outputs. Full retraining of the 38 registered experiments was outside this validation.

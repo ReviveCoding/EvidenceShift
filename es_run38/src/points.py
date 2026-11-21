@@ -36,25 +36,49 @@ def keynet(tag,m,d):
  key=NI/(tag+'_'+m+'.npz')
  if not key.exists():raise FileNotFoundError(key)
  a=np.load(key)['pr'];assert a.shape[1]==len(d);return a
-def state(d,pr,mode='state15',tag='',archive=False,scaler=None):
- choice=json.loads((LO/(mode+'_choice.json')).read_text());ep=choice['epoch'];pred=[];SS=[];z=[];w=[];ids=[]
- for l,seed in enumerate([17,42,97]):
-  co=pr[l,:,2:4]
-  if scaler is not None:co=scaler[l]
-  elif mode=='state15':
-   med,div=choice['state_scalers'][f'{seed}_{ep}'];co=(co-np.asarray(med))/div
-  else:
-   npr=np.load(NI/('nasa_'+mode+'.npz'))['pr'];nn=pd.read_pickle(OUT/'nasa_base.pkl')
-   co=scaled(npr[l,nn.panel=='F6',2:4],co)
-  p,ss,extra=borrow(d,coords=co,save=archive);pred.append(p);SS.append(ss)
-  if archive:z.append(extra[0]);w.append(extra[1]);ids.append(extra[2])
- out=np.mean(pred,axis=0);s=np.mean(SS,axis=0)
- if archive:
-  Z=np.concatenate(z,axis=1);W=np.concatenate(w,axis=1)/3;valid=W.sum(1)>0;q=pairquant(Z,W);q[~valid]=out[~valid,None]
-  np.savez_compressed(OUT/(tag+'_donors.npz'),ids=np.stack(ids).astype(np.int32),weight=np.stack(w).astype(np.float32))
-  mean=np.sum(W*Z,axis=1);sd=np.sqrt(np.maximum(0,np.sum(W*(Z-mean[:,None])**2,axis=1)))
-  return out,np.column_stack([s[:,0],s[:,1],s[:,4],q[:,0],q[:,2],sd]),np.array(pred)
- return out,None,np.array(pred)
+def state(d, pr, mode='state15', tag='', archive=False, scaler=None):
+    choice = json.loads((LO / (mode + '_choice.json')).read_text())
+    epoch = choice['epoch']
+    train_coords = None
+    if scaler is None and mode != 'state15':
+        train_mask = pd.read_pickle(OUT / 'nasa_base.pkl').panel.to_numpy() == 'F6'
+        with np.load(NI / ('nasa_' + mode + '.npz')) as source:
+            train_coords = source['pr'][:, train_mask, 2:4]
+
+    predictions, stats, values, weights, donor_ids = [], [], [], [], []
+    for index, seed in enumerate((17, 42, 97)):
+        coords = pr[index, :, 2:4]
+        if scaler is not None:
+            coords = scaler[index]
+        elif mode == 'state15':
+            center, spread = choice['state_scalers'][f'{seed}_{epoch}']
+            coords = (coords - np.asarray(center)) / spread
+        else:
+            coords = scaled(train_coords[index], coords)
+        pred, support, extra = borrow(d, coords=coords, save=archive)
+        predictions.append(pred)
+        if archive:
+            stats.append(support)
+            values.append(extra[0])
+            weights.append(extra[1])
+            donor_ids.append(extra[2])
+
+    seeds = np.stack(predictions)
+    forecast = seeds.mean(axis=0)
+    if not archive:
+        return forecast, None, seeds
+    support = np.mean(stats, axis=0)
+    z = np.concatenate(values, axis=1)
+    w = np.concatenate(weights, axis=1) / len(predictions)
+    qt = pairquant(z, w)
+    empty = ~(w.sum(axis=1) > 0)
+    qt[empty] = forecast[empty, None]
+    np.savez_compressed(OUT / (tag + '_donors.npz'), ids=np.stack(donor_ids), weight=np.stack(weights))
+    mean = np.sum(w * z, axis=1)
+    sd = np.sqrt(np.maximum(0, np.sum(w * (z - mean[:, None])**2, axis=1)))
+    return forecast, np.column_stack((support[:, 0], support[:, 1], support[:, 4],
+                                      qt[:, 0], qt[:, 2], sd)), seeds
+
 def fitcharge(d):
  n=pd.read_pickle(OUT/'nasa_base.pkl');ft=n[n.panel=='F6']
  def prep(d):return [np.column_stack([d.t/900,np.zeros(len(d))]),np.column_stack([d.ah/d.previous_cap,np.zeros(len(d))]),np.column_stack([d.oldprogress,np.zeros(len(d))])]

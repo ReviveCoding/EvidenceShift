@@ -3,6 +3,7 @@ KERNEL := es_run38/cache/borrow.so
 
 .PHONY: check
 check: $(KERNEL)
+	$(PYTHON) -m unittest discover -s tests
 	$(PYTHON) tools/check_primary.py
 
 $(KERNEL): es_run38/src/borrowing.cpp

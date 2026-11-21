@@ -37,12 +37,23 @@ def matrices(data):
 def dev_mae(d,values):
     val=np.asarray(values)
     return float(pd.Series(np.abs(val-d.target_s.to_numpy())).groupby(d.cell.to_numpy()).mean().mean())
-def sequence(data,X):
-    out=np.empty((len(data),4,X.shape[1]),dtype='float32')
-    for ix in data.groupby(['cell','id'],sort=False).indices.values():
-        i=np.array(ix)
-        k=np.maximum(np.arange(len(i))[:,None] + np.arange(-3,1),0)
-        out[i]=X[i[k]]
-    return out
+def sequence(data, X):
+    """Gather a four-step history within each discharge, padding with its first row."""
+    features = np.asarray(X, dtype=np.float32)
+    if len(data) != len(features):
+        raise ValueError("features and discharge keys must have equal lengths")
+    codes = data.groupby(["cell", "id"], sort=False, observed=True).ngroup()
+    groups = codes.to_numpy(dtype=np.intp, na_value=-1)
+    # Without both keys, only the current row can be safely attributed to this discharge.
+    groups = np.where(groups < 0, len(groups) + np.arange(len(groups)), groups)
+    order = np.argsort(groups, kind="stable")
+    positions = np.arange(len(order))
+    # Stable grouping preserves the incoming order even for interleaved discharges.
+    starts = np.maximum.accumulate(np.where(np.diff(groups[order], prepend=-1) != 0, positions, 0))
+    history = np.maximum(positions[:, None] + np.arange(-3, 1), starts[:, None])
+    indices = np.empty_like(history)
+    indices[order] = order[history]
+    return features[indices]
+
 def coulomb(data):
     return np.clip(3600*(data.previous_cap.to_numpy()-data.ah.to_numpy())/np.maximum(.25,data.i300.to_numpy()),0,14400)
