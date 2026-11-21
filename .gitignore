@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.so
+.venv/
+.env
+/es_run38/cache/
+/es_run38/locks/
+/es_run38/log/
+/es_run38/out/*
+!/es_run38/out/tables/
+/predictions/
+/archives/
+/study-replay*/
