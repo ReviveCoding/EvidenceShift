@@ -1,0 +1,79 @@
+{
+  "source_id_checks": 18669660,
+  "duplicate_donor_cases": 48,
+  "prefix_borrow_delta": 0.0,
+  "future_waveform_mutations": [
+    [
+      "state15",
+      30,
+      0.0
+    ],
+    [
+      "state15",
+      90,
+      0.0
+    ],
+    [
+      "state15",
+      150,
+      0.0
+    ],
+    [
+      "dense_direct",
+      30,
+      0.0
+    ],
+    [
+      "dense_direct",
+      90,
+      0.0
+    ],
+    [
+      "dense_direct",
+      150,
+      0.0
+    ],
+    [
+      "tcn_direct",
+      30,
+      0.0
+    ],
+    [
+      "tcn_direct",
+      90,
+      0.0
+    ],
+    [
+      "tcn_direct",
+      150,
+      0.0
+    ]
+  ],
+  "nested_interval_rows": 301860,
+  "same_donor_max_relative_error": 6.537116445206157e-16,
+  "stress_label_rows_per_condition": {
+    "grid_clean": 27714,
+    "spike": 27714,
+    "spike_median": 27714,
+    "spike_physical": 27714,
+    "persistent": 27714,
+    "persistent_median": 27714,
+    "persistent_physical": 27714,
+    "delay30": 27714,
+    "delay120": 27714,
+    "missing_T": 27714,
+    "missing_I": 27714,
+    "block60": 27714
+  },
+  "separate_onset_denominator": {
+    "all_starts": 24047,
+    "with_landmark": 19440,
+    "no_eligible_landmark": 4607,
+    "already_at_EOD": 3
+  },
+  "point_prediction_rows": 50310,
+  "observed": 50039,
+  "censored": 271,
+  "electro_dt_checks": 30,
+  "dt_med_abs_diff": 0.006069080838187801
+}

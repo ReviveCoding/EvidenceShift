@@ -1,0 +1,6 @@
+{
+ "NASA_groups":{"5":{"cells":["RW17","RW18","RW19","RW20"],"md5":"9a0fabc687ae3a8d990c9d6f2f0412d4"},"7":{"cells":["RW13","RW14","RW15","RW16"],"md5":"14130c74dd2caa3c6fbda83df26eb55d"}},
+ "NASA_DOI":"10.5281/zenodo.15277374","raw_filenames":["randomwalk_set5.zip","randomwalk_set7.zip","pybamm.tgz","pybamm_previous.tgz","progpy.tgz","progpy_previous.tgz"],
+ "archives":{"pybamm.tgz":"https://codeload.github.com/pybamm-team/PyBaMM/tar.gz/1b00b5a069909995a560b0a1f571073180892dea","pybamm_previous.tgz":"https://codeload.github.com/pybamm-team/PyBaMM/tar.gz/6c615f7c982af8e552c170d4043dcf7bac7d7345","progpy.tgz":"https://codeload.github.com/nasa/progpy/tar.gz/69d625fff76f554f83b43f4f3cc55d6b59eb0f0f","progpy_previous.tgz":"https://codeload.github.com/nasa/progpy/tar.gz/662d86abc59acde37df769a3f03308edda673432"},
+ "model":{"repo":"Qwen/Qwen3-1.7B","revision":"70d244cc86ccca08cf5af4e1e306ecf908b1ad5e","checksums":"base/es3_run/results/qwen/base_model_source.json","directory":"raw/qwen_hf"}
+}

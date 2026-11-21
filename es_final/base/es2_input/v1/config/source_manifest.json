@@ -1,0 +1,114 @@
+[
+  {
+    "group": "nasa",
+    "local_name": "aging.zip",
+    "url": "https://phm-datasets.s3.amazonaws.com/NASA/5.+Battery+Data+Set.zip",
+    "bytes": 209708670,
+    "sha256": "82302a7db4fc1b34e0b6676326610438d43b816bdf11a69d1d012a464ef2f92e"
+  },
+  {
+    "group": "nasa",
+    "local_name": "randomwalk.zip",
+    "url": "https://zenodo.org/api/records/15277374/files/2.%20Battery_Uniform_Distribution_Discharge_Room_Temp_DataSet_2Post.zip/content",
+    "bytes": 120125009,
+    "sha256": "18bf47337577e07872919327a6ee994adc59e33fd2901d69c5911c26102837b8"
+  },
+  {
+    "group": "docs",
+    "local_name": "progpy.tgz",
+    "url": "https://codeload.github.com/nasa/progpy/tar.gz/69d625fff76f554f83b43f4f3cc55d6b59eb0f0f",
+    "bytes": 16430511,
+    "sha256": "b0c031d0d3eec2011295585c578712fe886046fdfa500a63fc8a1fab2c63dc0d"
+  },
+  {
+    "group": "docs",
+    "local_name": "progpy_previous.tgz",
+    "url": "https://codeload.github.com/nasa/progpy/tar.gz/662d86abc59acde37df769a3f03308edda673432",
+    "bytes": 13026253,
+    "sha256": "5a2586f9923ca15935acd79bde74a5cac0036a6fe97766fd9b725bf33750ff2f"
+  },
+  {
+    "group": "docs",
+    "local_name": "pybamm.tgz",
+    "url": "https://codeload.github.com/pybamm-team/PyBaMM/tar.gz/1b00b5a069909995a560b0a1f571073180892dea",
+    "bytes": 8326498,
+    "sha256": "aa1bc14704032aaebb0e3d0b72d96178c25d36ec716b0784e2ebaa68d5320c3d"
+  },
+  {
+    "group": "docs",
+    "local_name": "pybamm_previous.tgz",
+    "url": "https://codeload.github.com/pybamm-team/PyBaMM/tar.gz/6c615f7c982af8e552c170d4043dcf7bac7d7345",
+    "bytes": 8572740,
+    "sha256": "c53c04f5864c45c5d06f57e9794e2e151744682d4c690b54391b602326321286"
+  },
+  {
+    "group": "qwen",
+    "local_name": "qwen_hf/LICENSE",
+    "url": "https://huggingface.co/Qwen/Qwen3-1.7B/resolve/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e/LICENSE",
+    "bytes": 11343,
+    "sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e"
+  },
+  {
+    "group": "qwen",
+    "local_name": "qwen_hf/config.json",
+    "url": "https://huggingface.co/Qwen/Qwen3-1.7B/resolve/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e/config.json",
+    "bytes": 726,
+    "sha256": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197"
+  },
+  {
+    "group": "qwen",
+    "local_name": "qwen_hf/generation_config.json",
+    "url": "https://huggingface.co/Qwen/Qwen3-1.7B/resolve/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e/generation_config.json",
+    "bytes": 239,
+    "sha256": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2"
+  },
+  {
+    "group": "qwen",
+    "local_name": "qwen_hf/merges.txt",
+    "url": "https://huggingface.co/Qwen/Qwen3-1.7B/resolve/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e/merges.txt",
+    "bytes": 1671853,
+    "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+  },
+  {
+    "group": "qwen",
+    "local_name": "qwen_hf/model-00001-of-00002.safetensors",
+    "url": "https://huggingface.co/Qwen/Qwen3-1.7B/resolve/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e/model-00001-of-00002.safetensors",
+    "bytes": 3441185608,
+    "sha256": "169ad53ec313c3a34b06c0809216e4fc072cce444a5d4ff2b59690d064130ed5"
+  },
+  {
+    "group": "qwen",
+    "local_name": "qwen_hf/model-00002-of-00002.safetensors",
+    "url": "https://huggingface.co/Qwen/Qwen3-1.7B/resolve/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e/model-00002-of-00002.safetensors",
+    "bytes": 622329984,
+    "sha256": "912becff8d60672aa8628ef08c05898d9adf17c2ad4ae3caf99b065622fdeff9"
+  },
+  {
+    "group": "qwen",
+    "local_name": "qwen_hf/model.safetensors.index.json",
+    "url": "https://huggingface.co/Qwen/Qwen3-1.7B/resolve/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e/model.safetensors.index.json",
+    "bytes": 25605,
+    "sha256": "0d660e94b165eb912669a5249dff44b83188c4777a07ddb9611fb78d91b0578d"
+  },
+  {
+    "group": "qwen",
+    "local_name": "qwen_hf/tokenizer.json",
+    "url": "https://huggingface.co/Qwen/Qwen3-1.7B/resolve/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e/tokenizer.json",
+    "bytes": 11422654,
+    "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+  },
+  {
+    "group": "qwen",
+    "local_name": "qwen_hf/tokenizer_config.json",
+    "url": "https://huggingface.co/Qwen/Qwen3-1.7B/resolve/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e/tokenizer_config.json",
+    "bytes": 9732,
+    "sha256": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+  },
+  {
+    "group": "qwen",
+    "local_name": "qwen_hf/vocab.json",
+    "url": "https://huggingface.co/Qwen/Qwen3-1.7B/resolve/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e/vocab.json",
+    "bytes": 2776833,
+    "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  }
+]

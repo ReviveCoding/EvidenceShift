@@ -1,0 +1,37 @@
+{
+  "abc": {
+    "file": "ABC Bbox for accurate and reliable object localization in autonomous navigation_updated_2(20261120-041453).docx",
+    "sha256": "19dad75d6a49fb317f99e6f67edbf447cd136190b8c3e91eadf0874a7ed0f7cc",
+    "pages_or_paragraphs": 461
+  },
+  "thesis": {
+    "file": "Enhancing Data Quality and Model Reliability for the Design of Reliable Autonomous Systems in Prognostics and Vision-Based Object Detection(20261120-041451).pdf",
+    "sha256": "86729c5c4268424dabc53cc7b618b0935298bcc87dcc1fbb94f468c6ad3b13a5",
+    "pages_or_paragraphs": 166
+  },
+  "equilibrium": {
+    "file": "Equilibrium Modeling and Policy Analysis of a Biofuel Supply Chain with a Hydroelectric Reservoir(20261120-041446).pdf",
+    "sha256": "6a0ecb17fc1ab42370ec82166aba78d678cd04fb5c3c2ef24c9529202e25e11a",
+    "pages_or_paragraphs": 118
+  },
+  "fusion": {
+    "file": "Fusing physics-inferred information from stochastic model with machine learning approaches for degradation prediction(20261120-041450).pdf",
+    "sha256": "036c323f0ac267be045647ba95315a04cbb7ee49150cbf593a537d712063b552",
+    "pages_or_paragraphs": 11
+  },
+  "energy": {
+    "file": "Impact Assessment framework for grid integration of energy storage systems and renewable energy sources toward clean energy transition(20261120-041450).pdf",
+    "sha256": "e61b224e9fbc7c9701682c10cbf5c78828928a4f9aa82e232afead1d652293dd",
+    "pages_or_paragraphs": 11
+  },
+  "pht": {
+    "file": "Learning of physical health timestep using the LSTM network for remaining useful life estimation(20261120-041457).pdf",
+    "sha256": "4a028822a51ab4878ad08727d7859fcc486e993d8c391735ac37b92912d88b7a",
+    "pages_or_paragraphs": 13
+  },
+  "bbox": {
+    "file": "Probability-based bounding box with confident object localization for autonomous navigation(20261120-041457).pdf",
+    "sha256": "3862ca270576caaef5cf392a48d270a8cbb800bb8a79a2ffcc8898abc00378d3",
+    "pages_or_paragraphs": 7
+  }
+}

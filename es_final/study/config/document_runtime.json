@@ -1,0 +1,14 @@
+{
+  "source": "official Qwen/Qwen3-1.7B BF16, 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "requests": 36,
+  "new_modules": 9,
+  "eos": [
+    151645,
+    151643
+  ],
+  "maximum_new_tokens": 64,
+  "temperature": "greedy",
+  "prefill": "layer-by-layer checkpoint, rows of one and three CPU threads through layer 10 and first eight rows of layer 11, then two rows and four CPU threads; K/V and hidden states on disk",
+  "verification": "Every accepted continuation token is an argmax from the actual model. Candidate prefixes use older answers and visible release records. New gold triples are used only in scoring.",
+  "runtime_scope": "The scored endpoint uses completed greedy decodes of the original BF16 weights. Three representative decoder layers were compared against Transformers on prompt and incremental hidden states."
+}

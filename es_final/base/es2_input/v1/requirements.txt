@@ -1,0 +1,18 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+numpy==2.5.5
+scipy==1.18.1
+pandas==3.1.1
+scikit-learn==1.8.0
+progpy==1.9.0
+gymnasium==1.2.2
+duckdb==1.4.3
+fastapi==0.165.0
+uvicorn==0.54.0
+httpx==0.28.1
+beautifulsoup4==4.15.0
+torch==2.9.1+cpu
+transformers==4.57.3
+accelerate==1.12.0
+safetensors==0.8.0
+mlflow-skinny==3.6.0
+sqlalchemy==2.1.9

@@ -1,0 +1,9 @@
+{
+  "status": "Exploratory repair after observing that 478 of 2131 fresh histories had no selected landmark, including 474 observed early failures; all onset arms and decision threshold rules fixed before deriving onset features or risk results.",
+  "unit": "One start per eligible observed log, including starts already at the 3.2 V threshold and discharges ending before 300 s. Target: maintain recorded load for 900 s from first recorded sample above 0.15 A. If the log stops sooner without a crossing the label is uncertain.",
+  "train": ["B0005","B0006","RW3","RW4","RW13","RW17"],
+  "threshold_source": ["B0007","RW5","RW15","RW19"],
+  "models": ["always accept","hold if first measured voltage <=3.2 V","initial capacity divided by current at start","histogram gradient boosting risk from start voltage/current/temp-known/previous capacity/aging/variable, balanced by fit cell, no future features","trained risk with previous 32 same-cell outcomes and Jeffreys-half prior, blended as (16*model+n*past_mean)/(16+n)"],
+  "comparison": "On all 30 apply each trained model at highest-coverage threshold within a conservative 5 percent per-assigned-start event budget on the four source cells. On 22 sibling targets also test thresholds selected on the 8 family donors, not target cells. Threshold grid 0..1 by .02 and decline-all fallback, observed <=3.2 V always triggers decline in trained arms. Select on calibration only. Split prior outcomes by episode order, include censored uncertain short records as adverse in past feedback and conservative limit. No operation outcome is invented for a changed load.",
+  "report": "Inclusive rates and censor identification bounds for EOD/completion, total beginnings and discharge-before-300 subgroup, expose conservative rules that suppress completion and risk budget transfer failures. No field safety claim."
+}

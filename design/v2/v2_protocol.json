@@ -1,0 +1,51 @@
+{
+  "project": "EvidenceShift",
+  "status": "proposed design; no new confirmatory outcomes",
+  "v1_source_zip_sha256": "cde9fbbf94af79e27f274b32a7833d6803b44f1b4a6be2d4c97c659b5e820570",
+  "primary_question": "Can a selective policy beat a feasible value-of-information or other preregistered baseline in mean total cost while retaining service and limiting discharge risk?",
+  "primary_candidate": "paired residual acquisition values plus deadline-aware reuse region, with baseline fallback; common numeric terminal planner",
+  "comparison_pool": ["reuse", "physics", "measure", "TTL", "dependency", "margin", "VoI_7", "VoI_31"],
+  "comparator_selection": "First 1000 CAL_A roots: one-sided exact EOD upper <=0.02, point completion >= always-measure minus 0.01, lowest cost, tie broken by lower compute. Remaining 1000 CAL_A roots set override tolerances. Also report VoI_7 on every panel. No eligible reference means superiority unresolved.",
+  "input_parity": "On the primary numeric comparison every arm has the same v1 contract access, observable inputs, terminal rule and stochastic outcomes. Real-document and multi-job experiments are distinct secondary panels.",
+  "training": {
+    "independent_roots": 3000,
+    "paired_action_count": 4,
+    "primary_allocation": "4 paired futures per root for all primary ablations",
+    "counterfactual_rows_per_allocation": 48000,
+    "optional_variance_allocation": "Compare 2000 lower-sensitivity roots x 2 and 1000 higher-sensitivity roots x 8 with the uniform 4. Sensitivity assigned from public pre-action features using train-only cross-fitting. Equal weight per root after averaging futures.",
+    "inference_allowed": ["timestamped public sensor history", "cached evidence scope and age", "requested work", "deadline", "expected action delay", "document fields actually retrieved by the current stage"],
+    "inference_forbidden": ["future realized current", "latent battery state", "unrequested measurement", "synthetic need flag in the grounded-document track", "realized loss", "alternative's observed terminal outcome"]
+  },
+  "independent_partitions": {
+    "DEV": 1000,
+    "CAL_A": 2000,
+    "CAL_B": 2000,
+    "FINAL_v2_design_floor": 11000,
+    "FINAL_draw": "One independent root, one shared future across policies. Freeze a fresh seed commitment and all artifacts before opening FINAL_v2. Use historical FINAL_v1 solely for exploratory design.",
+    "mix_probabilities": [0.5, 0.2, 0.2, 0.1],
+    "cal_b": "Check frozen candidate and estimate joint power at proposed effects. Do not choose an alternate candidate on CAL_B. If precision requires it, increase N and precommit it before generating FINAL_v2."
+  },
+  "four_joint_acceptance_conditions": {
+    "absolute_eod_upper_95_max": 0.02,
+    "paired_eod_delta_upper_95_max": 0.005,
+    "paired_completion_delta_lower_95_min": -0.01,
+    "paired_mean_cost_delta_upper_95_strict_max": 0.0,
+    "denominator": "all assigned jobs, including holds",
+    "methods": "one-sided Clopper-Pearson; paired score interval for rate differences; 10000 paired episode bootstraps for cost; exact paired binary and cost-tail sensitivity reported"
+  },
+  "cost_accounting": {
+    "legacy_action_fees": [0.0, 0.05, 0.2, 1.2],
+    "legacy_action_delays_seconds": [0, 1, 3, 63],
+    "legacy_unserved_cost": 20,
+    "legacy_incident_cost": 100,
+    "legacy_VoI7_selection_fee": 0.05,
+    "new_policy_compute": "On DEV freeze each module fee as 0.05 times its median single-request selection time divided by VoI7 median selection time at the same batch size. Charge actual calls, including reference on fallback. Charge the full reuse-region construction cost to a one-job episode; for connected assets distribute over actual usage while preserving total. Keep tool fees distinct. Report legacy and zero-overhead sensitivities."
+  },
+  "confirmatory_ablations": "Direct vs baseline-relative targets crossed with standard vs explicit completion/slack inputs-and-constraint treatment. Same model class, data, action set and numeric terminal planner. Fixed residual+slack model additionally compared with and without the reuse region.",
+  "secondary_panels": {
+    "real_forecast": "Protocol-based or history-based expert routing, lower/upper EOD calibration, new cell IDs. RW1/RW2/RW7/RW8 external; RW9-RW12 distinct bidirectional stress protocol.",
+    "grounded_documents": "Proposed 120 independently grouped version families, 60/20/40 DEV/CAL/TEST; paired old/new field-unit-effective-date records; equally callable tool, plausible public encodings, replay cached responses.",
+    "agent": "Cross numeric vs Qwen information selection and numeric vs Qwen terminal planning; test threshold visibility and gate effects separately. For SFT compare deduplication and boundary oversampling individually at equal action-token budgets; pair warranted holds with feasible completions. Seed 17 primary, 29 and 43 all reported.",
+    "lifetime_value": "Separate connected-asset cohorts with horizons 1, 3, and 6. Shared exogenous shocks, endogenous state evolves independently by policy; cluster inference by asset; compare budget-matched rolling VoI."
+  }
+}

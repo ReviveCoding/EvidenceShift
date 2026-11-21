@@ -1,0 +1,7 @@
+{
+ "status":"Additional retrospective contrasts specified after inspecting the core results. Separate from the original comparison.",
+ "trees":"For each of XGBoost and Random Forest, keep the main development-selected sensor-only hyperparameters. Add four physics features (circuit and three gamma load times), then add the same learned PHT progress feature. For all five added features also compare direct seconds with residual on circuit-predicted seconds. Do not choose the best of these on evaluation.",
+ "progress":"Use the original trained full-six-cell neural encoder unchanged for held-out inference. Obtain training progress using a held-out cell, including fold-only duration reference, scaling and weights. Replicate the original progress training procedure on five of the six cells per fold.",
+ "history":"Apply the same shrink and full residual histories to the three new variants for each family. Add an independent last observation and median-of-five within the same cell, landmark AND known protocol. Use Coulomb when no eligible record exists.",
+ "evaluation":"Use the exact same denominator, primary endpoint and cell/aging source-cohort bootstrap. Report as sensitivity analysis without multiplicity adjustment."
+}

@@ -1,0 +1,11 @@
+{
+  "status": "Secondary redesign after inspecting the 30 aging-cell and rolling-history summaries; written before computing these rank-envelope results and before scoring the RW1/RW2/RW7/RW8 replay.",
+  "target": "90% two-sided predictive interval and usable 15-minute same-load decisions; point estimator remains frozen for all interval arms.",
+  "development_reanalysis": "22 aging targets with one completed sibling in each of eight source cohorts; same 22 have already been inspected for previous approaches.",
+  "replication": "NASA randomized group 3, RW1,RW2,RW7,RW8. No group-3 cell participated in any fit, route, threshold, band, donor choice or preceding runs in this branch. This source was evaluated in the older EvidenceShift project; four cells from a single protocol family.",
+  "donors": "four original interval-development cells and eight completed aging-source donors; at most 48 event/censor rows per donor and landmark, sampled evenly in order, select same pulse/constant indicator, then within 1 A only if at least 19 observed pooling across at least two donors; otherwise relax the current filter then family filter. No new-target future rows are included.",
+  "methods": ["frozen interval","rank90 donor pool around frozen point","envelope90: union of frozen and source and optional sibling and prior own windows","envelope95: same at 2.5% per tail"],
+  "tail_rule": "empirical rank using n+1, observed values on upper, event/censor lower bounds on left, floor lower at zero. Optional sibling and 64 previous discharges require 19 observed at the same landmark, apply approximate-current restriction only when supported. Upper cannot guarantee coverage for censored durations.",
+  "metrics": "cell-weighted observed coverage and censored bounds, short/long misses, width and interval score at common nominal 90%, rates of accept/EOD/complete for 900 s from the lower limit, per-protocol replication. Four-cell replication is descriptive; do not tune on it.",
+  "selection": "fixed four arms; display width and service effect even when coverage target is reached."
+}

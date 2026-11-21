@@ -1,0 +1,56 @@
+{
+  "nasa_sources": {
+    "es_raw/aging.zip": {
+      "sha256": "82302a7db4fc1b34e0b6676326610438d43b816bdf11a69d1d012a464ef2f92e",
+      "bytes": 209708670
+    },
+    "es_raw/randomwalk.zip": {
+      "sha256": "18bf47337577e07872919327a6ee994adc59e33fd2901d69c5911c26102837b8",
+      "bytes": 120125009
+    },
+    "es_raw/randomwalk_set3.zip": {
+      "sha256": "4e757b8b4e574202c32702000e1002f7a235d1c83a5729cef584ce528f3a4859",
+      "bytes": 140923718
+    },
+    "es_raw/randomwalk_set4.zip": {
+      "sha256": "8a185df53223ec4c6f1178890164b94461bf91a9e39a4426fe0d755dcb062498",
+      "bytes": 59243451
+    },
+    "es_raw/randomwalk_set6.zip": {
+      "sha256": "808a6cc9a54b7448896879253603f1e02893d723e230793fa38921e871e35784",
+      "bytes": 94436415
+    },
+    "es_final/raw/randomwalk_set5.zip": {
+      "sha256": "ad7feba63b1e1d1a3ac87b86f5918725a124538e0438dfe7253e705a39937f75",
+      "bytes": 89847431
+    },
+    "es_final/raw/randomwalk_set7.zip": {
+      "sha256": "1afd0cef68ac593ce696da955be10f25889ffb7464afe9b130e95cf7618601f8",
+      "bytes": 114796907
+    }
+  },
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "libraries": {
+    "numpy": "2.3.5",
+    "pandas": "3.1.1",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.8.0",
+    "torch": "2.9.1+cpu",
+    "duckdb": "1.4.3",
+    "progpy": "1.9.0",
+    "joblib": "1.6.0",
+    "xgboost-cpu": "3.0.5",
+    "python-calamine": "0.9.1"
+  },
+  "public_calce": "https://calce.umd.edu/battery-data",
+  "public_random_walk": "https://zenodo.org/records/15277374",
+  "public_aging": "https://data.nasa.gov/dataset/li-ion-battery-aging-datasets",
+  "hardware": "CPU, single thread per scientific process; batch-one latencies were measured in a shared environment",
+  "selected_folds": 18,
+  "fitting_seeds": [
+    17,
+    42,
+    97
+  ]
+}
