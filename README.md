@@ -29,7 +29,7 @@ The learned-state model won on five of eight cells against XGBoost. Its mean pai
 
 The kernel now reuses work buffers across forecast rows, computes each donor's charge and load ratios once per query, and ranks only the distances required by the selected method. The Python wrapper reads the release and issue arrays once per call. The eligibility rule, tie order, weighted median and candidate weights are preserved.
 
-On the included 25,375-row panel, one pass each of the joint, independent and conditional donor modes took a median of 0.681 s with the frozen code and 0.520 s with the optimized code (23.7% less elapsed time). Each measurement includes the Python wrapper. Seven paired repetitions followed one warm-up, alternating which implementation ran first, on one Linux host. The timing covers these three inference calls. Replaying the three study seeds with donor export enabled also matched the frozen IDs, values, weights, support statistics and forecasts exactly on this host.
+On the included 25,375-row panel, one pass each of the joint, independent and conditional donor modes took a median of 0.681 s with the frozen code and 0.520 s with the optimized code (23.7% less elapsed time). Each measurement includes the Python wrapper. Seven paired repetitions followed one warm-up, alternating which implementation ran first, on one Linux host. The timing covers these three inference calls. Replaying the three study seeds with donor export enabled also matched the frozen IDs, values, weights, support statistics and forecasts exactly on this host. Across the full NASA and external exports (50,310 and 96,652 rows), every per-seed forecast and ensemble forecast matched the archived output.
 
 ## Study inventory
 

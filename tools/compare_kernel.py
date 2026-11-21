@@ -42,6 +42,31 @@ def compare(original, rows, **options):
             np.testing.assert_array_equal(a, b, strict=True)
 
 
+def check_archive_panels(study, choice):
+    # The NASA export uses next-episode availability. CALCE also records release times.
+    with duckdb.connect() as db:
+        for tag in ("nasa", "external"):
+            extra_columns = "issued, released," if tag == "external" else ""
+            query = f"""SELECT source_row, cell, id, landmark, protocol, event, target_s,
+                        Q, Ibar, t, ah, v, i60, i300, previous_cap, temp, missing_temp,
+                        {extra_columns} qhat, ihat, xgb_residual, P1, P1_s17, P1_s42, P1_s97
+                        FROM read_parquet(?) ORDER BY source_row"""
+            path = study / "predictions" / f"{tag}_point.parquet"
+            rows = db.execute(query, [str(path)]).df()
+            with np.load(study / "es_run38/out/net" / f"{tag}_state15.npz") as archive:
+                states = archive["pr"]
+            for _, cell in rows.groupby("cell", sort=False):
+                forecasts = []
+                for idx, seed in enumerate(SEEDS):
+                    center, scale = choice["state_scalers"][f"{seed}_{choice['epoch']}"]
+                    coords = (states[idx, cell.source_row, 2:4] - center) / scale
+                    forecast = borrow(cell, coords=coords)[0]
+                    np.testing.assert_array_equal(forecast, cell[f"P1_s{seed}"].to_numpy())
+                    forecasts.append(forecast)
+                np.testing.assert_array_equal(np.mean(forecasts, axis=0), cell.P1.to_numpy())
+            print(f"{tag}: all three seed forecasts and their ensemble match on {len(rows):,} rows.")
+
+
 def run(study, repeats):
     original = reference(study)
     with duckdb.connect() as db:
@@ -77,6 +102,8 @@ def run(study, repeats):
             timings[key].append(timed(fn))
     for key, samples in timings.items():
         print(f"{key}: {statistics.median(samples):.6f} s median, samples {samples}")
+
+    check_archive_panels(study, choice)
 
 
 if __name__ == "__main__":
