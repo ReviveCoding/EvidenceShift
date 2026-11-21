@@ -25,6 +25,10 @@ The scoring rule averages absolute error within each cell over its observed endp
 
 The learned-state model won on five of eight cells against XGBoost. Its mean paired error difference was +13.16 s, with a 95% interval from −6.73 to +33.18 s. The [technical report](docs/technical-report.pdf) covers the other panels, intervals and simulated dispatch policies.
 
+## Continuous integration
+
+GitHub Actions runs `make ci` for pull requests, pushes to `main`, and manual runs. It tests Python 3.12 with pandas 2.2.3 and pandas 3.x on Linux. Each job builds all three C++ kernels, runs the regression tests and the 25,375-row replay, and compiles the tracked Python files. The full archive comparison uses the separate study archives described below.
+
 ## Donor-search optimization
 
 The kernel now reuses work buffers across forecast rows, computes each donor's charge and load ratios once per query, and ranks only the distances required by the selected method. The Python wrapper reads the release and issue arrays once per call. The eligibility rule, tie order, weighted median and candidate weights are preserved.

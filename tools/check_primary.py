@@ -14,6 +14,19 @@ from borrow import borrow
 SEEDS = (17, 42, 97)
 HALF_C = {"CS2-8", "CS2-21", "CS2-33", "CS2-34"}
 
+FULL_C = {"CS2-35", "CS2-36", "CS2-37", "CS2-38"}
+REFERENCES = {"xgb_residual__full", "e12", "e06", "e07"}
+
+
+def validate_inputs(data, expected):
+    if not expected.ref.is_unique or set(expected.ref) != REFERENCES:
+        raise ValueError("expected each of the four registered reference models exactly once")
+    if set(data.cell) != HALF_C | FULL_C:
+        raise ValueError("replay cell IDs do not match the registered CALCE panel")
+    row_key = data[["cell", "id", "landmark"]]
+    if data.source_row.hasnans or not data.source_row.is_unique or row_key.isna().any().any() or row_key.duplicated().any():
+        raise ValueError("replay rows must have complete, unique source and discharge keys")
+
 
 def main():
     with duckdb.connect() as db:
@@ -21,12 +34,15 @@ def main():
                           [str(ROOT / "data/calce_replay/*.parquet")]).df()
     choice = json.loads((ROOT / "data/state15_choice.json").read_text())
     expected = pd.read_csv(ROOT / "es_run38/out/tables/locked_primary_first.csv")
+    validate_inputs(data, expected)
     forecasts = []
     for seed in SEEDS:
         center, scale = choice["state_scalers"][f"{seed}_{choice['epoch']}"]
         states = data[[f"charge_state_{seed}", f"polarization_state_{seed}"]].to_numpy()
         forecast, _, _ = borrow(data, coords=(states - center) / scale)
-        np.testing.assert_allclose(forecast, data[f"P1_s{seed}"], rtol=1e-12, atol=1e-9)
+        if not np.isfinite(forecast).all():
+            raise ValueError(f"nonfinite forecast for seed {seed}")
+        np.testing.assert_allclose(forecast, data[f"P1_s{seed}"], rtol=1e-12, atol=1e-9, equal_nan=False)
         forecasts.append(forecast)
 
     ensemble = np.mean(forecasts, axis=0)
