@@ -83,13 +83,18 @@ def score(tag):
  for panel,g in cf[cf.scope=='all'].groupby('panel'):
   if panel=='XD':continue
   wide=g.pivot(index='cell',columns='model',values='mae');bb=resample(wide.index,panel)
+  cohort_positions=cohort_draws=None
   for a,b in [('P1',k) for k in targetlist]+secondary:
    if a not in wide or b not in wide:continue
    diff=(wide[a]-wide[b]).dropna()
    if len(diff)!=len(wide):continue
    arr=diff.to_numpy();samples=arr[bb].mean(1);lo,hi=np.quantile(samples,[.025,.975]);wins=(arr<0).sum();neq=(arr!=0).sum();cm=np.nan;ch=np.nan
    if panel=='N30':
-    cohort=np.array([arr[[wide.index.get_loc(f'B{c:04}') for c in grp]].mean() for grp in COHORT]);cc=cohort[resample(range(len(cohort)),'cohort')].mean(1);cm,ch=np.quantile(cc,[.025,.975])
+    if cohort_positions is None:
+     cohort_positions=[[wide.index.get_loc(f'B{c:04}') for c in grp] for grp in COHORT]
+     cohort_draws=resample(range(len(cohort_positions)),'cohort')
+    cohort=np.array([arr[pos].mean() for pos in cohort_positions])
+    cc=cohort[cohort_draws].mean(1);cm,ch=np.quantile(cc,[.025,.975])
    loo=(arr.sum()-arr)/(len(arr)-1) if len(arr)>1 else np.array([np.nan])
    pairs.append([panel,a,b,len(wide),wide[a].mean(),wide[b].mean(),arr.mean(),100*(-arr.mean())/wide[b].mean() if wide[b].mean()>0 else np.nan,lo,hi,wins,binomtest(wins,neq).pvalue if neq else 1,loo.min(),loo.max(),cm,ch])
  pd.DataFrame(pairs,columns=['panel','candidate','reference','cells','candidate_mae','reference_mae','delta_s','reduction_pct','lo95','hi95','wins','sign_p','loo_min','loo_max','cohort_lo','cohort_hi']).to_csv(RPT/(tag+'_pairs.csv'),index=False)
