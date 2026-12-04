@@ -9,7 +9,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "es_run38/src"))
-from borrow import borrow
+from borrow import borrow_prepared, prepare_panel
 
 SEEDS = (17, 42, 97)
 HALF_C = {"CS2-8", "CS2-21", "CS2-33", "CS2-34"}
@@ -35,11 +35,12 @@ def main():
     choice = json.loads((ROOT / "data/state15_choice.json").read_text())
     expected = pd.read_csv(ROOT / "es_run38/out/tables/locked_primary_first.csv")
     validate_inputs(data, expected)
+    panel = prepare_panel(data)
     forecasts = []
     for seed in SEEDS:
         center, scale = choice["state_scalers"][f"{seed}_{choice['epoch']}"]
         states = data[[f"charge_state_{seed}", f"polarization_state_{seed}"]].to_numpy()
-        forecast, _, _ = borrow(data, coords=(states - center) / scale)
+        forecast, _, _ = borrow_prepared(panel, coords=(states - center) / scale)
         if not np.isfinite(forecast).all():
             raise ValueError(f"nonfinite forecast for seed {seed}")
         np.testing.assert_allclose(forecast, data[f"P1_s{seed}"], rtol=1e-12, atol=1e-9, equal_nan=False)
