@@ -1,6 +1,7 @@
 """Select charge and load donors within each cell's available discharge history."""
 
 import ctypes as ct
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -12,18 +13,20 @@ _run.argtypes = [ct.c_int, ct.c_void_p, ct.c_void_p, *[ct.c_int] * 5, ct.c_doubl
 _run.restype = None
 
 
-def borrow(d, method=3, coords=None, cap=64, delay=0, perm=1, width=.35, save=False):
-    """Return forecasts, six support statistics, and optional donor values, weights and row IDs."""
-    n = len(d)
-    if coords is not None and np.shape(coords) != (n, 2):
-        raise ValueError("coords must contain two coordinates per row")
-    if method == 8 and perm < 0:
-        raise ValueError("perm must be nonnegative for the permuted-donor method")
+@dataclass
+class PreparedPanel:
+    features: np.ndarray
+    metadata: np.ndarray
+    blocks: list[slice]
 
+
+def prepare_panel(d):
+    """Build a private, reusable work buffer for sequential calls on this panel."""
+    n = len(d)
     features = np.ascontiguousarray(np.column_stack((
         d.t, d.ah / d.previous_cap, d.v, d.temp.fillna(28.32155),
         d.missing_temp, d.i60, d.i300,
-        np.zeros((n, 2)) if coords is None else coords,
+        np.zeros((n, 2)),
         d.qhat, d.ihat, d.Q, d.Ibar, d.target_s,
         d.xgb_residual if "xgb_residual" in d else np.zeros(n),
     )), dtype=np.float64)
@@ -47,6 +50,28 @@ def borrow(d, method=3, coords=None, cap=64, delay=0, perm=1, width=.35, save=Fa
     metadata = np.ascontiguousarray(np.column_stack((
         episode, d.landmark, pd.factorize(d.protocol)[0], d.event, available,
     )), dtype=np.int32)
+    blocks = []
+    for indices in groups.values():
+        lo, hi = indices[0], indices[-1] + 1
+        if hi - lo != len(indices):
+            raise ValueError("all rows from a cell must form a contiguous block")
+        blocks.append(slice(lo, hi))
+    return PreparedPanel(features, metadata, blocks)
+
+
+def _check_options(n, method, coords, perm):
+    if coords is not None and np.shape(coords) != (n, 2):
+        raise ValueError("coords must contain two coordinates per row")
+    if method == 8 and perm < 0:
+        raise ValueError("perm must be nonnegative for the permuted-donor method")
+
+
+def borrow_prepared(panel, method=3, coords=None, cap=64, delay=0, perm=1, width=.35, save=False):
+    """Set this call's coordinates and return newly allocated forecasts and donor statistics."""
+    features, metadata = panel.features, panel.metadata
+    n = len(features)
+    _check_options(n, method, coords, perm)
+    features[:, 7:9] = 0 if coords is None else coords
     predictions = np.zeros(n)
     statistics = np.zeros((n, 6))
     values = weights = ids = None
@@ -55,12 +80,9 @@ def borrow(d, method=3, coords=None, cap=64, delay=0, perm=1, width=.35, save=Fa
         weights = np.zeros_like(values)
         ids = np.full((n, 64, 2), -1, dtype=np.int32)
 
-    for indices in groups.values():
-        lo, hi = indices[0], indices[-1] + 1
-        if hi - lo != len(indices):
-            raise ValueError("all rows from a cell must form a contiguous block")
-        block = slice(lo, hi)
-        _run(len(indices), features[block].ctypes.data, metadata[block].ctypes.data,
+    for block in panel.blocks:
+        lo = block.start
+        _run(block.stop - lo, features[block].ctypes.data, metadata[block].ctypes.data,
              method, int(coords is not None), cap, delay, perm, width,
              predictions[block].ctypes.data, statistics[block].ctypes.data,
              values[block].ctypes.data if save else None,
@@ -70,6 +92,12 @@ def borrow(d, method=3, coords=None, cap=64, delay=0, perm=1, width=.35, save=Fa
             block_ids = ids[block]
             np.add(block_ids, lo, where=block_ids >= 0, out=block_ids)
     return predictions, statistics, (values, weights, ids)
+
+
+def borrow(d, method=3, coords=None, cap=64, delay=0, perm=1, width=.35, save=False):
+    """Return forecasts, six support statistics, and optional donor values, weights and row IDs."""
+    _check_options(len(d), method, coords, perm)
+    return borrow_prepared(prepare_panel(d), method, coords, cap, delay, perm, width, save)
 
 
 def scaled(train, others):
