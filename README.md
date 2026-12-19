@@ -2,6 +2,14 @@
 
 EvidenceShift studies how historical battery discharges inform a remaining-time forecast, and when a dispatch policy should pay for a new measurement. The repository contains the Python experiments, C++17 kernels, frozen result tables and an independently runnable replay of the primary external comparison.
 
+## Choose a replay
+
+| Question | What to run | Required inputs |
+|---|---|---|
+| Do the forecasts and paired comparisons match on eight external cells? | [`make check`](#reproduce-the-external-forecast) | Stored features, fitted outputs and reference predictions included here |
+| Does the current code pass the regression suite and forecast replay? | [`make ci`](#continuous-integration) | This checkout and the build environment below |
+| Can I audit the [38 registered experiments](es_run38/out/tables/experiment_registry.csv) or compare the [CPU pipeline](#cpu-pipeline-checks) with its original implementation? | [Restore the two study archives](#restore-the-full-archived-experiment) | Original experiment and row-prediction ZIP files |
+
 ## Reproduce the external forecast
 
 Use Linux, Python 3.12, Make and a C++17 compiler. Run these commands from the repository root.
