@@ -104,6 +104,6 @@ def doc():
   add('다음 검증에서는 P1과 이력 XGBoost·직전값의 차이를 부하 변화 직후와 안정 구간에서 분해하고, 개발 데이터만으로 언제 단순 이력을 쓸지 결정하는 규칙을 잠근 뒤 새로운 셀에서 평가하는 편이 타당하다.')
  else:add('다음 검증에서는 확보한 외부 MAE 차이가 다른 전류 프로필과 독립 셀 집단에서도 유지되는지 검증할 수 있다. 구성 효과가 작은 비교는 가장 단순한 물리 정렬과 동일 이력에서 직접 대조할 필요가 있다.')
  add('ABC의 적용 조건은 독립 보정 셀에서 양쪽 꼬리 목표를 달성하는지로 정할 수 있다. 측정 정책은 남은 작업과 희귀 EOD 비용을 반영한 장기 가치를 개선한 뒤, D02와 같은 슬롯·예산으로 다른 난수와 다른 시뮬레이터에서 재검증할 수 있다. 이 제안들의 개선량은 아직 측정하지 않았다.')
- add('## 자료','[NASA 배터리 노화 데이터](https://data.nasa.gov/dataset/li-ion-battery-aging-datasets) · [NASA 무작위 부하 원자료 및 메타데이터](https://zenodo.org/records/15277374) · [메릴랜드대 CALCE 배터리 데이터와 시험 조건](https://calce.umd.edu/battery-data).','[사전 실험 설계](https://chatgpt.com/library?file_id=libfile_fde3_f-3d8a16e2f2b48191a254cab95959a79c_ff6a3d996f2c8191b0fad313f27925d8&account_id=personal) · [기존 기준 재현 묶음](https://chatgpt.com/library?file_id=libfile_fde3_f-6a8c23e94b4c819194e83d996a9ca5f6_ff6a3d996f2c8191b0fad313f27925d8&account_id=personal).')
+ add('## 자료','[NASA 배터리 노화 데이터](https://data.nasa.gov/dataset/li-ion-battery-aging-datasets) · [NASA 무작위 부하 원자료 및 메타데이터](https://zenodo.org/records/15277374) · [메릴랜드대 CALCE 배터리 데이터와 시험 조건](https://calce.umd.edu/battery-data).','Study materials held separately include the original protocol and baseline reproduction archive.')
  f=ROOT/'outputs/es38_results_20261120/EvidenceShift_38_Experiment_Results_KO.md';f.parent.mkdir(parents=True,exist_ok=True);f.write_text('\n\n'.join(txt)+'\n')
 if __name__=='__main__':doc()

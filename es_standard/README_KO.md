@@ -55,6 +55,6 @@ python src/make_report.py
 
 ## 출처
 
-가공 입력을 사용하면 전체 기준선 비교를 실행할 수 있다. 원자료에서 예측 시점을 추출할 때 사용한 기존 묶음과 교차 대조 절차는 assemble_inputs.py에 보존했다. 이 스크립트는 선택 사항이며 기존 EvidenceShift 개선 연구의 원자료 작업 디렉터리를 전제로 한다. [이전 개선 연구 재현 묶음](https://chatgpt.com/library?file_id=libfile_fde3_f-c9c76750ca548191bffc605652bfa6c4_ff6a3d996f2c8191b0fad313f27925d8&account_id=personal)
+가공 입력을 사용하면 전체 기준선 비교를 실행할 수 있다. 원자료에서 예측 시점을 추출할 때 사용한 기존 묶음과 교차 대조 절차는 assemble_inputs.py에 보존했다. 이 스크립트는 선택 사항이며 기존 EvidenceShift 개선 연구의 원자료 작업 디렉터리를 전제로 한다.
 
 NASA PCoE의 배터리 노화·무작위 부하 자료와 NASA ProgPy 전기화학 구현을 사용했다. 공개 방법의 원문과 패키지 문서는 한국어 보고서 끝에 있다. [NASA 노화 데이터](https://data.nasa.gov/dataset/li-ion-battery-aging-datasets) · [NASA PCoE 무작위 부하 자료](https://zenodo.org/records/15277374) · [NASA ProgPy](https://nasa.github.io/progpy/api_ref/progpy/IncludedModels.html)
